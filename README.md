@@ -1,0 +1,51 @@
+# android-jetpack-compose-template
+
+A modern, production-ready starter template for Android apps built with Jetpack Compose.
+
+Dual-licensed MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
+
+## Stack
+
+- Kotlin 2.4.20, AGP 9.1.1, Gradle 9.3.1, JDK 17
+- Compose BOM 2026.11.01 (Compose 1.13, Material 3 1.5.0), compileSdk 37, targetSdk 37, minSdk 24
+- MVVM + unidirectional data flow, one `StateFlow<UiState>` per screen, state hoisting
+- Hilt (KSP) for DI, type-safe Navigation Compose, Room, DataStore, Retrofit + kotlinx-serialization, Coil
+- Version catalog `gradle/libs.versions.toml` is the single source of truth
+
+## Quick start
+
+```sh
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew lintDebug
+```
+
+Open in Android Studio (recent stable, AGP 9.x / Kotlin 2.4.x) and run on an emulator or device.
+
+## Layout
+
+```
+app/            # wiring only: Application, NavHost, MainActivity
+core/model/     # pure Kotlin models, no Android deps
+core/ui/        # Material 3 theme / design system
+core/data/      # Room, Retrofit, DataStore, repositories
+feature/posts/  # ONE deletable demo: posts list + detail, offline-first (Room as source of truth, sync() from network)
+build-logic/    # Gradle convention plugins
+```
+
+Delete `feature/posts/` and its references in `app/` to start from an empty app. The demo uses JSONPlaceholder posts, no API key needed.
+
+## Rename
+
+```sh
+./scripts/rename.sh my-app com.example.myapp
+```
+
+Renames the package, applicationId, namespace, and docs. Tested on a copy: `./gradlew assembleDebug` passes after rename.
+
+## Notes
+
+- AGP 9 has built-in Kotlin: do not re-add `org.jetbrains.kotlin.android`. Compose uses `org.jetbrains.kotlin.plugin.compose`.
+- KSP is decoupled from Kotlin since 2.3.0: KSP 2.3.14 is used with Kotlin 2.4.20.
+- `core/data` carries the Compose runtime dep because the library convention applies the Compose plugin; it does not use Compose UI itself. See `AGENTS.md`.
+- Release signing: no keystore is committed. Use `key.properties` locally (gitignored) and GitHub secrets in CI. See `RELEASING.md`.
