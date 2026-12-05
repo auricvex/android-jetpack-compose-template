@@ -1,5 +1,7 @@
 plugins {
     id("auricvex.android.library")
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 android { namespace = "com.auricvex.template.core.ui" }
 dependencies {
@@ -10,4 +12,17 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
     debugImplementation(libs.androidx.ui.tooling)
+}
+
+detekt {
+    config.setFrom(files("${rootProject.projectDir}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    parallel = true
+}
+
+ktlint {
+    android.set(true)
+    filter {
+        exclude("**/generated/**")
+    }
 }

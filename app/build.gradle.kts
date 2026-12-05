@@ -1,5 +1,7 @@
 plugins {
     id("auricvex.android.application")
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
     id("auricvex.hilt")
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
@@ -26,4 +28,17 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+detekt {
+    config.setFrom(files("${rootProject.projectDir}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    parallel = true
+}
+
+ktlint {
+    android.set(true)
+    filter {
+        exclude("**/generated/**")
+    }
 }

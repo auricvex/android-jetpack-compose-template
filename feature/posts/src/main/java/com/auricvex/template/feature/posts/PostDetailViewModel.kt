@@ -24,7 +24,7 @@ class PostDetailViewModel @Inject constructor(
 ) : ViewModel() {
     private val detail: PostDetail = savedStateHandle.toRoute()
     val post: StateFlow<Post?> = repository.observePost(detail.postId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS), null)
 
     init {
         viewModelScope.launch { runCatching { repository.syncPost(detail.postId) } }

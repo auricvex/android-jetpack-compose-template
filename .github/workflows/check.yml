@@ -15,3 +15,4 @@ jobs:
           cache: gradle
       - uses: gradle/actions/wrapper-validation@v6
       - run: ./gradlew lintDebug --no-configuration-cache
+      - run: ./gradlew detekt ktlintCheck --no-configuration-cache

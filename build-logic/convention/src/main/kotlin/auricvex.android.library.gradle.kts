@@ -6,6 +6,7 @@ plugins {
 }
 android {
     compileSdk = 37
+    compileSdkMinor = 2
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -27,7 +28,7 @@ android {
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 dependencies {
-    val bom = platform("androidx.compose:compose-bom:2026.11.01")
+    val bom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(bom)
     androidTestImplementation(bom)
 }

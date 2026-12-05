@@ -6,11 +6,11 @@ Dual-licensed MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
 
 ## Stack
 
-- Kotlin 2.4.20, AGP 9.1.1, Gradle 9.3.1, JDK 17
-- Compose BOM 2026.11.01 (Compose 1.13, Material 3 1.5.0), compileSdk 37, targetSdk 37, minSdk 24
+- Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.3, JDK 17
+- Compose BOM 2026.12.00 (Compose 1.13.1, Material 3 1.5.0), compileSdk 37.2, targetSdk 37, minSdk 24
 - MVVM + unidirectional data flow, one `StateFlow<UiState>` per screen, state hoisting
 - Hilt (KSP) for DI, type-safe Navigation Compose, Room, DataStore, Retrofit + kotlinx-serialization, Coil
-- Version catalog `gradle/libs.versions.toml` is the single source of truth
+- Dependency versions live in `gradle/libs.versions.toml`, except the AGP plugin markers and the Compose BOM, which are pinned in `build-logic/convention` (the catalog cannot be consumed there)
 
 ## Quick start
 

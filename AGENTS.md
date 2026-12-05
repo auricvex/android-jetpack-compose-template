@@ -7,7 +7,7 @@
 - Emulator on the dev VM: `~/start-emulator.sh`, then `~/stop-emulator.sh` when done. Never leave it running.
 
 ## Stack
-Kotlin 2.4.20, AGP 9.1.1, Gradle 9.3.1, JDK 17, Compose BOM 2026.11.01, compileSdk/targetSdk 37, minSdk 24. Versions only in `gradle/libs.versions.toml`.
+Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.3, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
 
 ## Rules
 - MVVM + UDF: one `StateFlow<UiState>` per screen, sealed UiState, never separate loading/error booleans.
@@ -19,4 +19,19 @@ Kotlin 2.4.20, AGP 9.1.1, Gradle 9.3.1, JDK 17, Compose BOM 2026.11.01, compileS
 - No secrets in code, no committed keystore / `local.properties`.
 
 ## Definition of done
-`assembleDebug` + `testDebugUnitTest` + `lintDebug` pass, rename script tested on a copy, no secrets committed.
+`assembleDebug` + `testDebugUnitTest` + `lintDebug` + `detekt` + `ktlintCheck` pass, rename script tested on a copy, no secrets committed.
+
+## Code quality
+- `./gradlew detekt ktlintCheck` — detekt 1.23.8 + ktlint 12.3.0, both applied
+  and configured **per-module** in each module's `build.gradle.kts`. Do not move
+  them into a convention plugin or configure them from the root `build.gradle.kts`
+  or a `subprojects` block: either breaks configuration with `NoClassDefFoundError`
+  for the Kotlin Gradle plugin classes.
+- detekt is **not** applied to `core:model`: detekt 1.23.8 cannot run on a Kotlin
+  JVM module with Kotlin 2.4.20 (`NoClassDefFoundError: KotlinJvmProjectExtension`).
+  Re-enable it when a detekt release fixes that. ktlint still covers `core:model`.
+- detekt config lives in `config/detekt/detekt.yml` (`maxIssues: 0`). `FunctionNaming`
+  ignores `@Composable` functions (PascalCase is Compose convention). Fix findings
+  by fixing code, never by disabling rules.
+- `compileSdkMinor = 2` (compileSdk 37.2): Compose 1.13.1 requires 37.1+.
+  `compileSdk` is an `Int` in AGP 9; the minor version is a separate property.

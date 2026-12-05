@@ -2,7 +2,7 @@
 
 - Repo: auricvex/android-jetpack-compose-template (NOT yet created on GitHub).
   Local tree: /home/ubuntu/projects/android-jetpack-compose-template on dev VM.
-- Stack: Kotlin 2.4.20, AGP 9.1.1, Gradle 9.3.1, JDK 17, Compose BOM 2026.11.01, compileSdk/targetSdk 37, minSdk 24. KSP 2.3.14, Hilt 2.60.1, Room 2.8.5, Retrofit 3.0.0.
+- Stack: Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.3, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. KSP 2.3.14, Hilt 2.60.1, Room 2.8.5, Retrofit 3.0.0.
 - Modules: app, core:model (pure Kotlin), core:ui (Material 3 theme), core:data (Room/Retrofit/DataStore), feature:posts (deletable offline-first demo, JSONPlaceholder), build-logic (convention plugins).
 - Commands: `./gradlew assembleDebug`, `./gradlew testDebugUnitTest`, `./gradlew lintDebug`. Emulator: ~/start-emulator.sh, ~/stop-emulator.sh when done.
 - Conventions (repo AGENTS.md): MVVM + UDF, one StateFlow<UiState> per screen, state hoisting, Hilt/KSP only, type-safe Navigation Compose, no use case per repo method.
