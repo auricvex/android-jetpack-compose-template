@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 agp = "9.1.1"
 ksp = "2.3.14"
 hilt = "2.60.1"
