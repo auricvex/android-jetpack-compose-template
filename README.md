@@ -51,6 +51,11 @@ EOF
 To sign with a different keystore per flavour or environment, point
 `storeFile` at it; the build reads whatever `key.properties` says.
 
+For CI, push a tag (`git tag v1.0 && git push origin v1.0`) — the release
+workflow signs with the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`
+and `KEY_PASSWORD` secrets and publishes the signed APK + AAB on a GitHub
+Release. See `RELEASING.md`.
+
 ## Layout
 
 ```

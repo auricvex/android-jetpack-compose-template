@@ -31,9 +31,32 @@ Then build:
 
 `key.properties`, `*.jks` and `*.keystore` are gitignored.
 
-## CI
+## CI signing (GitHub Release)
 
-CI builds the release unsigned (no keystore is available there) to verify the
-release configuration. To sign in CI, store the keystore and its passwords as
-GitHub secrets in a protected environment and generate `key.properties` in the
-workflow before building — not wired up yet.
+Pushing a tag (`git tag v1.0 && git push origin v1.0`) runs
+`.github/workflows/release.yml`: it runs the checks, builds a signed APK +
+AAB, and publishes both on a GitHub Release. Signing reuses the same
+`key.properties` mechanism as local builds — the workflow decodes the
+keystore from secrets and writes `key.properties` before building, so there
+is no separate signing logic in Gradle.
+
+Add these four repository secrets (Settings -> Secrets and variables ->
+Actions):
+
+| Secret | Value |
+| --- | --- |
+| `KEYSTORE_BASE64` | base64 of the release keystore file |
+| `KEYSTORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | key alias |
+| `KEY_PASSWORD` | key password |
+
+```sh
+base64 -w0 release.keystore   # Linux; on macOS: base64 release.keystore
+```
+
+If any secret is missing the run fails instead of publishing an unsigned
+release. The keystore itself is never committed or uploaded as an artifact,
+and GitHub masks the secret values in logs.
+
+CI on other branches still builds the release unsigned (no keystore there),
+which verifies the release configuration without any secrets.
