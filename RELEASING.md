@@ -13,6 +13,14 @@ keytool -genkeypair -v -keystore release.keystore -alias release \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
+> PKCS12 keystores — what `keytool` creates by default — use the store
+> password for the key as well and ignore a separate `-keypass` value. So
+> use the same password for `storePassword` and `keyPassword` (when keytool
+> asks for the key password, press Return to reuse the store password).
+> A different key password fails the build with a cryptic
+> "Given final block not properly padded" error. If you genuinely need
+> separate passwords, create the keystore as JKS (`-storetype JKS`).
+
 Create `key.properties` at the repo root (`storeFile` is relative to it):
 
 ```properties
