@@ -5,6 +5,7 @@
 - `./gradlew testDebugUnitTest` — JVM unit tests
 - `./gradlew lintDebug` — Android Lint (warningsAsErrors)
 - Emulator on the dev VM: `~/start-emulator.sh`, then `~/stop-emulator.sh` when done. Never leave it running.
+- `./gradlew :app:assembleRelease` — release APK. Signed only when `key.properties` exists at the repo root (see README "Release signing"); otherwise unsigned. Never commit a keystore or its passwords; `key.properties`, `*.jks`, `*.keystore` are gitignored.
 
 ## Stack
 Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.3, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.

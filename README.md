@@ -22,6 +22,35 @@ Dual-licensed MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
 
 Open in Android Studio (recent stable, AGP 9.x / Kotlin 2.4.x) and run on an emulator or device.
 
+## Release signing
+
+Release builds are signed when a `key.properties` file exists at the repo
+root; without it `./gradlew :app:assembleRelease` builds an unsigned APK.
+`key.properties`, `*.jks` and `*.keystore` are gitignored — never commit a
+keystore or its passwords.
+
+```sh
+# 1. Create a keystore (once per app, keep it backed up — losing it means
+#    you can never publish an update to the same Play listing).
+keytool -genkeypair -v -keystore release.keystore -alias release \
+  -keyalg RSA -keysize 2048 -validity 10000
+
+# 2. Create key.properties at the repo root (storeFile is relative to it).
+cat > key.properties <<EOF
+storeFile=release.keystore
+storePassword=<keystore password>
+keyAlias=release
+keyPassword=<key password>
+EOF
+
+# 3. Build the signed release APK.
+./gradlew :app:assembleRelease
+# app/build/outputs/apk/release/app-release.apk
+```
+
+To sign with a different keystore per flavour or environment, point
+`storeFile` at it; the build reads whatever `key.properties` says.
+
 ## Layout
 
 ```

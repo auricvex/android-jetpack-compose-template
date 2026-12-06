@@ -14,3 +14,4 @@ jobs:
           java-version: "17"
           cache: gradle
       - run: ./gradlew assembleDebug --no-configuration-cache
+      - run: ./gradlew assembleRelease --no-configuration-cache
