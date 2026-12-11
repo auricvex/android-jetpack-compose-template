@@ -8,7 +8,7 @@
 - `./gradlew :app:assembleRelease` — release APK. Signed only when `key.properties` exists at the repo root (see README "Release signing"); otherwise unsigned. Never commit a keystore or its passwords; `key.properties`, `*.jks`, `*.keystore` are gitignored.
 
 ## Stack
-Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.3, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
+Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
 
 ## Rules
 - MVVM + UDF: one `StateFlow<UiState>` per screen, sealed UiState, never separate loading/error booleans.

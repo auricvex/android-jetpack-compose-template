@@ -35,3 +35,5 @@ How to use this file:
   Build) plus Release, replacing the per-stage Check/Test/Build
   workflows. Only main writes the Gradle cache; configuration cache is
   on in CI.
+- Gradle wrapper 9.9.3 → 9.9.4 (Android lint errors on an outdated
+  wrapper once a newer Gradle ships).
