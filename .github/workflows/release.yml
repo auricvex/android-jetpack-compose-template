@@ -76,14 +76,44 @@ jobs:
           "$APKSIGNER" verify "$APK" || { echo "APK signature invalid"; exit 1; }
           echo "OK: signed APK verified"
 
-      - name: Publish GitHub Release
+      - name: Extract changelog section
         # The tag name travels via env (never interpolated into shell).
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG_NAME#v}"
+          if [ -f CHANGELOG.md ]; then
+            awk -v ver="$VERSION" '
+              BEGIN { gsub(/\./, "\\.", ver) }
+              $0 ~ "^## \\[" ver "\\]" { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > release-notes.md
+          else
+            : > release-notes.md
+          fi
+          if [ -s release-notes.md ]; then
+            echo "Release notes: CHANGELOG.md section for $VERSION"
+          else
+            echo "::warning::No CHANGELOG.md section for $VERSION; using generated notes only"
+          fi
+
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          gh release create "$TAG_NAME" \
-            --generate-notes \
-            app/build/outputs/apk/release/app-release.apk \
-            app/build/outputs/bundle/release/app-release.aab
+          if [ -s release-notes.md ]; then
+            gh release create "$TAG_NAME" \
+              --generate-notes \
+              --notes "$(cat release-notes.md)" \
+              app/build/outputs/apk/release/app-release.apk \
+              app/build/outputs/bundle/release/app-release.aab
+          else
+            gh release create "$TAG_NAME" \
+              --generate-notes \
+              app/build/outputs/apk/release/app-release.apk \
+              app/build/outputs/bundle/release/app-release.aab
+          fi

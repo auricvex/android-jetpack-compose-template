@@ -41,6 +41,11 @@ Then build:
 
 ## CI signing (GitHub Release)
 
+Before tagging, rename the `CHANGELOG.md` "Unreleased" section to the
+version being released (e.g. `## [1.0.0] - 2026-12-11`) and start a fresh
+empty "Unreleased" above it — the workflow copies that version's section
+into the GitHub Release notes.
+
 Pushing a tag (`git tag v1.0 && git push origin v1.0`) runs
 `.github/workflows/release.yml`: it runs the checks, builds a signed APK +
 AAB, and publishes both on a GitHub Release. Signing reuses the same
