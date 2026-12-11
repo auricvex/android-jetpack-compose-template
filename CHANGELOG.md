@@ -25,6 +25,9 @@ How to use this file:
 
 - This changelog, following Keep a Changelog; the Release workflow now
   uses the released version's section as the GitHub Release notes.
+- Weekly Audit workflow: OSV-Scanner (pinned, checksum-verified) over
+  in-job generated Gradle lockfiles, covering runtime, test, and
+  build-tooling dependencies. A finding fails the job.
 - Release signing: a gitignored `key.properties` at the repo root signs
   local release builds, and pushing a `v*` tag builds a signed APK + AAB
   in CI from repository secrets and publishes them on a GitHub Release.
@@ -35,5 +38,18 @@ How to use this file:
   Build) plus Release, replacing the per-stage Check/Test/Build
   workflows. Only main writes the Gradle cache; configuration cache is
   on in CI.
+- Dependency refresh: Kotlin 2.4.21 (2.5.0 still blocked by Hilt's
+  Kotlin metadata cap), KSP 2.3.15, Hilt 2.61, hilt-navigation-compose
+  1.4.0, OkHttp 5.5.1, navigation-compose 2.10.2, lifecycle 2.11.1,
+  Coil 3.6.3 (3.7.0 needs Kotlin 2.5), MockK 1.14.13, core-ktx 1.19.1,
+  activity-compose 1.13.0, ktlint Gradle plugin 15.0.1.
 - Gradle wrapper 9.9.3 → 9.9.4 (Android lint errors on an outdated
   wrapper once a newer Gradle ships).
+
+### Security
+
+- Pinned patched build-tooling dependencies (guava, Bouncy Castle,
+  jose4j, JDOM, Commons Lang, HttpClient) on the buildscript
+  classpaths and forced patched logback in the ktlint configuration,
+  closing 16 Dependabot alerts. All were build-tooling only; none
+  shipped in the APK.

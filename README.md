@@ -6,7 +6,7 @@ Dual-licensed MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
 
 ## Stack
 
-- Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.4, JDK 17
+- Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.4, JDK 17
 - Compose BOM 2026.12.00 (Compose 1.13.1, Material 3 1.5.0), compileSdk 37.2, targetSdk 37, minSdk 24
 - MVVM + unidirectional data flow, one `StateFlow<UiState>` per screen, state hoisting
 - Hilt (KSP) for DI, type-safe Navigation Compose, Room, DataStore, Retrofit + kotlinx-serialization, Coil
@@ -80,6 +80,6 @@ Renames the package, applicationId, namespace, and docs. Tested on a copy: `./gr
 ## Notes
 
 - AGP 9 has built-in Kotlin: do not re-add `org.jetbrains.kotlin.android`. Compose uses `org.jetbrains.kotlin.plugin.compose`.
-- KSP is decoupled from Kotlin since 2.3.0: KSP 2.3.14 is used with Kotlin 2.4.20.
+- KSP is decoupled from Kotlin since 2.3.0: KSP 2.3.15 is used with Kotlin 2.4.21.
 - `core/data` carries the Compose runtime dep because the library convention applies the Compose plugin; it does not use Compose UI itself. See `AGENTS.md`.
 - Release signing: no keystore is committed. Use `key.properties` locally (gitignored) and GitHub secrets in CI. See `RELEASING.md`.

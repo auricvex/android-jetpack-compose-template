@@ -8,7 +8,7 @@
 - `./gradlew :app:assembleRelease` — release APK. Signed only when `key.properties` exists at the repo root (see README "Release signing"); otherwise unsigned. Never commit a keystore or its passwords; `key.properties`, `*.jks`, `*.keystore` are gitignored.
 
 ## Stack
-Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
+Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
 
 ## Rules
 - MVVM + UDF: one `StateFlow<UiState>` per screen, sealed UiState, never separate loading/error booleans.
@@ -23,13 +23,13 @@ Kotlin 2.4.20, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileS
 `assembleDebug` + `testDebugUnitTest` + `lintDebug` + `detekt` + `ktlintCheck` pass, rename script tested on a copy, no secrets committed.
 
 ## Code quality
-- `./gradlew detekt ktlintCheck` — detekt 1.23.8 + ktlint 12.3.0, both applied
+- `./gradlew detekt ktlintCheck` — detekt 1.23.8 + ktlint plugin 15.0.1, both applied
   and configured **per-module** in each module's `build.gradle.kts`. Do not move
   them into a convention plugin or configure them from the root `build.gradle.kts`
   or a `subprojects` block: either breaks configuration with `NoClassDefFoundError`
   for the Kotlin Gradle plugin classes.
 - detekt is **not** applied to `core:model`: detekt 1.23.8 cannot run on a Kotlin
-  JVM module with Kotlin 2.4.20 (`NoClassDefFoundError: KotlinJvmProjectExtension`).
+  JVM module with Kotlin 2.4.21 (`NoClassDefFoundError: KotlinJvmProjectExtension`).
   Re-enable it when a detekt release fixes that. ktlint still covers `core:model`.
 - detekt config lives in `config/detekt/detekt.yml` (`maxIssues: 0`). `FunctionNaming`
   ignores `@Composable` functions (PascalCase is Compose convention). Fix findings
