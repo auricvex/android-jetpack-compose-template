@@ -50,6 +50,10 @@ How to use this file:
 
 - Pinned patched build-tooling dependencies (guava, Bouncy Castle,
   jose4j, JDOM, Commons Lang, HttpClient) on the buildscript
-  classpaths and forced patched logback in the ktlint configuration,
-  closing 16 Dependabot alerts. All were build-tooling only; none
-  shipped in the APK.
+  classpaths, forced the same patched versions in the tool
+  configurations that resolve them separately (Android Lint tool,
+  KSP/Hilt processor classpaths, precompiled script plugin
+  accessors), and forced patched logback in the ktlint
+  configuration, closing 16 Dependabot alerts. All were
+  build-tooling only; none shipped in the APK, and runtime
+  configurations are deliberately left unforced.

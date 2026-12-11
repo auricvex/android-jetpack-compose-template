@@ -11,23 +11,24 @@ dependencies {
     implementation("com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin:2.61")
 }
 
-// The buildscript pins above only raise the script classpath. Tool
-// configurations (androidLintTool, the KSP/Hilt processor classpaths,
-// precompiled script plugin accessors) resolve AGP/Hilt transitives
-// separately, so force the same patched versions there too. A force
-// only applies where the dependency is already in the graph; none of
-// these ships in the APK. Keep in step with the buildtool-* catalog
-// pins.
+// The plugin dependencies above pull AGP/Hilt/Kotlin transitives
+// onto this project's tool configurations (precompiled script
+// plugin accessors), which resolve old, Dependabot-flagged versions
+// separately from the modules' buildscript pins. This project is
+// build tooling only — nothing here ships in the APK — so force the
+// patched versions in every configuration, referenced from the
+// buildtool-* catalog pins so a catalog bump moves both. A force
+// only applies where the dependency is already in the graph.
 configurations.configureEach {
     resolutionStrategy {
         force(
-            "com.google.guava:guava:33.8.0-jre",
-            "org.bouncycastle:bcprov-jdk18on:1.87",
-            "org.bouncycastle:bcpkix-jdk18on:1.87",
-            "org.bitbucket.b_c:jose4j:0.9.6",
-            "org.jdom:jdom2:2.0.6.1",
-            "org.apache.commons:commons-lang3:3.18.0",
-            "org.apache.httpcomponents:httpclient:4.5.14",
+            "com.google.guava:guava:${libs.versions.buildtool.guava.get()}",
+            "org.bouncycastle:bcprov-jdk18on:${libs.versions.buildtool.bouncycastle.get()}",
+            "org.bouncycastle:bcpkix-jdk18on:${libs.versions.buildtool.bouncycastle.get()}",
+            "org.bitbucket.b_c:jose4j:${libs.versions.buildtool.jose4j.get()}",
+            "org.jdom:jdom2:${libs.versions.buildtool.jdom2.get()}",
+            "org.apache.commons:commons-lang3:${libs.versions.buildtool.commons.lang3.get()}",
+            "org.apache.httpcomponents:httpclient:${libs.versions.buildtool.httpclient.get()}",
         )
     }
 }

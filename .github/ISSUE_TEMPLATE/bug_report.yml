@@ -21,7 +21,7 @@ body:
     attributes:
       label: Versions
       description: Output of `./gradlew --version` and the Android Gradle Plugin / Kotlin versions in use.
-      placeholder: "Gradle 9.3.1, AGP 9.5.3, Kotlin 2.4.20"
+      placeholder: "Gradle 9.9.4, AGP 9.5.3, Kotlin 2.4.21"
     validations:
       required: true
 

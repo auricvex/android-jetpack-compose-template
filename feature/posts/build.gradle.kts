@@ -63,7 +63,10 @@ detekt {
 // which logback 1.5.x requires.
 configurations.named("ktlint") {
     resolutionStrategy {
-        force("ch.qos.logback:logback-classic:1.6.8", "ch.qos.logback:logback-core:1.5.34")
+        force(
+            "ch.qos.logback:logback-classic:${libs.versions.buildtool.logback.classic.get()}",
+            "ch.qos.logback:logback-core:${libs.versions.buildtool.logback.core.get()}",
+        )
     }
 }
 
@@ -75,22 +78,37 @@ ktlint {
 }
 
 // The buildscript pins above only raise the script classpath. Tool
-// configurations (androidLintTool, the KSP/Hilt processor classpaths,
-// precompiled script plugin accessors) resolve AGP/Hilt transitives
-// separately, so force the same patched versions there too. A force
-// only applies where the dependency is already in the graph; none of
-// these ships in the APK. Keep in step with the buildtool-* catalog
-// pins.
+// configurations (androidLintTool, the KSP/Hilt processor
+// classpaths) resolve AGP/Hilt transitives separately, so force the
+// same patched versions there too, referenced from the buildtool-*
+// catalog pins so a catalog bump moves both. A force only applies
+// where the dependency is already in the graph; none of these ships
+// in the APK.
 configurations.configureEach {
-    resolutionStrategy {
-        force(
-            "com.google.guava:guava:33.8.0-jre",
-            "org.bouncycastle:bcprov-jdk18on:1.87",
-            "org.bouncycastle:bcpkix-jdk18on:1.87",
-            "org.bitbucket.b_c:jose4j:0.9.6",
-            "org.jdom:jdom2:2.0.6.1",
-            "org.apache.commons:commons-lang3:3.18.0",
-            "org.apache.httpcomponents:httpclient:4.5.14",
-        )
+    // Tool configurations only, matched by name: the Android Lint
+    // tool, detekt, ktlint, and the KSP/Hilt processor classpaths.
+    // Never runtime/compile/test configurations, where a consumer's
+    // own guava/Bouncy Castle/etc. must resolve exactly as declared
+    // (e.g. guava-android must not be forced to the -jre variant).
+    val toolConfiguration =
+        name == "androidLintTool" ||
+            name == "detekt" ||
+            name == "ktlint" ||
+            name == "ktlintRuleset" ||
+            name.startsWith("ksp") ||
+            name.startsWith("hiltAnnotationProcessor") ||
+            (name.startsWith("_agp_internal_") && name.endsWith("kspClasspath"))
+    if (toolConfiguration) {
+        resolutionStrategy {
+            force(
+                "com.google.guava:guava:${libs.versions.buildtool.guava.get()}",
+                "org.bouncycastle:bcprov-jdk18on:${libs.versions.buildtool.bouncycastle.get()}",
+                "org.bouncycastle:bcpkix-jdk18on:${libs.versions.buildtool.bouncycastle.get()}",
+                "org.bitbucket.b_c:jose4j:${libs.versions.buildtool.jose4j.get()}",
+                "org.jdom:jdom2:${libs.versions.buildtool.jdom2.get()}",
+                "org.apache.commons:commons-lang3:${libs.versions.buildtool.commons.lang3.get()}",
+                "org.apache.httpcomponents:httpclient:${libs.versions.buildtool.httpclient.get()}",
+            )
+        }
     }
 }
