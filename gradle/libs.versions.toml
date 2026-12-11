@@ -23,6 +23,17 @@ espresso = "3.7.0"
 minSdk = "24"
 targetSdk = "37"
 compileSdk = "37"
+# Patched versions of transitive build-tooling deps (guava, Bouncy
+# Castle, jose4j, JDOM, Commons Lang, HttpClient). AGP / Hilt / the
+# Kotlin plugin pull old, Dependabot-flagged versions onto the
+# buildscript and KSP classpaths; the buildscript blocks pin the
+# fixed ones. None of these ships in the APK.
+buildtool-guava = "33.8.0-jre"
+buildtool-bouncycastle = "1.87"
+buildtool-jose4j = "0.9.6"
+buildtool-jdom2 = "2.0.6.1"
+buildtool-commons-lang3 = "3.18.0"
+buildtool-httpclient = "4.5.14"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
@@ -59,6 +70,15 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+# Build-tooling pins (see [versions] above); referenced from the
+# buildscript blocks, never shipped in the APK.
+buildtool-guava = { group = "com.google.guava", name = "guava", version.ref = "buildtool-guava" }
+buildtool-bcprov = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "buildtool-bouncycastle" }
+buildtool-bcpkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "buildtool-bouncycastle" }
+buildtool-jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "buildtool-jose4j" }
+buildtool-jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "buildtool-jdom2" }
+buildtool-commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "buildtool-commons-lang3" }
+buildtool-httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "buildtool-httpclient" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
