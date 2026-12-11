@@ -23,6 +23,7 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Least privilege: creating the GitHub Release needs contents:write.
     permissions:
       contents: write
@@ -35,7 +36,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
+
+      # Restore the cache CI maintains on main (read-only here: a tag
+      # ref never writes it). Configuration cache stays on.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
 
       - uses: gradle/actions/wrapper-validation@v6
 
@@ -57,7 +63,7 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > key.properties
 
       - name: Verify and build signed release
-        run: ./gradlew testDebugUnitTest lintDebug detekt ktlintCheck :app:assembleRelease :app:bundleRelease --no-configuration-cache
+        run: ./gradlew testDebugUnitTest lintDebug detekt ktlintCheck :app:assembleRelease :app:bundleRelease
 
       - name: Verify the APK signature
         run: |
