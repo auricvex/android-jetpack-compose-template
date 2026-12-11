@@ -18,22 +18,32 @@ internal const val WHILE_SUBSCRIBED_TIMEOUT_MS = 5_000L
 
 sealed interface PostsUiState {
     data object Loading : PostsUiState
-    data class Success(val posts: List<Post>) : PostsUiState
-    data class Error(val message: String) : PostsUiState
+
+    data class Success(
+        val posts: List<Post>,
+    ) : PostsUiState
+
+    data class Error(
+        val message: String,
+    ) : PostsUiState
 }
 
 @HiltViewModel
-class PostsViewModel @Inject constructor(
-    private val repository: PostRepository,
-) : ViewModel() {
-    val uiState: StateFlow<PostsUiState> = repository.observePosts()
-        .map<List<Post>, PostsUiState> { PostsUiState.Success(it) }
-        .catch { emit(PostsUiState.Error(it.message ?: "Unknown error")) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS), PostsUiState.Loading)
+class PostsViewModel
+    @Inject
+    constructor(
+        private val repository: PostRepository,
+    ) : ViewModel() {
+        val uiState: StateFlow<PostsUiState> =
+            repository
+                .observePosts()
+                .map<List<Post>, PostsUiState> { PostsUiState.Success(it) }
+                .catch { emit(PostsUiState.Error(it.message ?: "Unknown error")) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS), PostsUiState.Loading)
 
-    init {
-        viewModelScope.launch {
-            runCatching { repository.syncPosts() }
+        init {
+            viewModelScope.launch {
+                runCatching { repository.syncPosts() }
+            }
         }
     }
-}

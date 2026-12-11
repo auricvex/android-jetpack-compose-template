@@ -21,19 +21,25 @@ import org.junit.Test
 class PostsViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before fun setUp() { Dispatchers.setMain(testDispatcher) }
-    @After fun tearDown() { Dispatchers.resetMain() }
+    @Before fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
-    fun success_emitsPosts() = runTest {
-        val posts = listOf(Post(1, 1, "Hello", "World"))
-        val repo: PostRepository = mockk()
-        coEvery { repo.observePosts() } returns flowOf(posts)
-        coEvery { repo.syncPosts() } returns Unit
-        val vm = PostsViewModel(repo)
-        val job = backgroundScope.launch { vm.uiState.collect() {} }
-        testDispatcher.scheduler.advanceUntilIdle()
-        assertTrue(vm.uiState.value is PostsUiState.Success)
-        job.cancel()
-    }
+    fun success_emitsPosts() =
+        runTest {
+            val posts = listOf(Post(1, 1, "Hello", "World"))
+            val repo: PostRepository = mockk()
+            coEvery { repo.observePosts() } returns flowOf(posts)
+            coEvery { repo.syncPosts() } returns Unit
+            val vm = PostsViewModel(repo)
+            val job = backgroundScope.launch { vm.uiState.collect {} }
+            testDispatcher.scheduler.advanceUntilIdle()
+            assertTrue(vm.uiState.value is PostsUiState.Success)
+            job.cancel()
+        }
 }

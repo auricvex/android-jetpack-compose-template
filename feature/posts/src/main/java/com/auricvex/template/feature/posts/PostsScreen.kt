@@ -36,25 +36,31 @@ fun PostsScreenContent(
     onPostClick: (Int) -> Unit,
 ) {
     when (uiState) {
-        PostsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-        is PostsUiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
-        }
-        is PostsUiState.Success -> LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(uiState.posts, key = { it.id }) { post ->
-                PostRow(post = post, onClick = { onPostClick(post.id) })
+        PostsUiState.Loading ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
-        }
+        is PostsUiState.Error ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
+            }
+        is PostsUiState.Success ->
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(uiState.posts, key = { it.id }) { post ->
+                    PostRow(post = post, onClick = { onPostClick(post.id) })
+                }
+            }
     }
 }
 
 @Composable
-private fun PostRow(post: Post, onClick: () -> Unit) {
+private fun PostRow(
+    post: Post,
+    onClick: () -> Unit,
+) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Column(Modifier.padding(16.dp)) {
             Text(post.title, style = MaterialTheme.typography.titleMedium)

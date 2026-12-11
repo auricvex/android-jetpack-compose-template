@@ -15,18 +15,24 @@ import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
 @Serializable
-data class PostDetail(val postId: Int)
+data class PostDetail(
+    val postId: Int,
+)
 
 @HiltViewModel
-class PostDetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
-    private val repository: PostRepository,
-) : ViewModel() {
-    private val detail: PostDetail = savedStateHandle.toRoute()
-    val post: StateFlow<Post?> = repository.observePost(detail.postId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS), null)
+class PostDetailViewModel
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        private val repository: PostRepository,
+    ) : ViewModel() {
+        private val detail: PostDetail = savedStateHandle.toRoute()
+        val post: StateFlow<Post?> =
+            repository
+                .observePost(detail.postId)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(WHILE_SUBSCRIBED_TIMEOUT_MS), null)
 
-    init {
-        viewModelScope.launch { runCatching { repository.syncPost(detail.postId) } }
+        init {
+            viewModelScope.launch { runCatching { repository.syncPost(detail.postId) } }
+        }
     }
-}
