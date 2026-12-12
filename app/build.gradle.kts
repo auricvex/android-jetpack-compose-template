@@ -30,7 +30,40 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
 }
-android { namespace = "com.auricvex.template" }
+// Observability endpoint (spectro): empty means console-only — spans
+// and logs go to Logcat and nothing leaves the device. Point it at a
+// local collector via `spectro.endpoint` in the gitignored
+// local.properties, or the SPECTRO_ENDPOINT environment variable in
+// CI. Never bake a credential into the APK; production export uses
+// spectro relay mode instead (see README "Observability").
+val spectroEndpoint =
+    providers
+        .environmentVariable("SPECTRO_ENDPOINT")
+        .orElse(
+            providers
+                .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+                .asText
+                .map { text ->
+                    text
+                        .lineSequence()
+                        .map { it.trim() }
+                        .firstOrNull { it.startsWith("spectro.endpoint=") }
+                        ?.substringAfter('=')
+                        ?.trim()
+                        .orEmpty()
+                },
+        ).getOrElse("")
+require(spectroEndpoint.none { it == '"' || it == '\\' }) {
+    "spectro endpoint must not contain quotes or backslashes"
+}
+
+android {
+    namespace = "com.auricvex.template"
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        buildConfigField("String", "SPECTRO_ENDPOINT", "\"$spectroEndpoint\"")
+    }
+}
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:ui"))
@@ -46,6 +79,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.spectro.kotlin)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -15,6 +15,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import tech.auricvex.spectro.SpectroOkHttpInterceptor
 import javax.inject.Singleton
 
 @Module
@@ -22,9 +23,18 @@ import javax.inject.Singleton
 object DataModule {
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideSpectroInterceptor(): SpectroOkHttpInterceptor =
+        SpectroOkHttpInterceptor(routeProvider = { request -> routePattern(request.url.pathSegments) })
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(spectroInterceptor: SpectroOkHttpInterceptor): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
-        return OkHttpClient.Builder().addInterceptor(logging).build()
+        return OkHttpClient
+            .Builder()
+            .addInterceptor(spectroInterceptor)
+            .addInterceptor(logging)
+            .build()
     }
 
     @Provides
@@ -52,3 +62,16 @@ object DataModule {
     @Provides
     fun providePostDao(db: AppDatabase) = db.postDao()
 }
+
+/**
+ * Route pattern for span names: numeric path segments (IDs) collapse
+ * to `{id}`, so span names stay low-cardinality and carry no concrete
+ * IDs — `posts/42` becomes `/posts/{id}`. Replace with your real
+ * route patterns when paths carry non-numeric IDs.
+ */
+internal fun routePattern(pathSegments: List<String>): String =
+    pathSegments
+        .filter { it.isNotEmpty() }
+        .joinToString(separator = "/", prefix = "/") { segment ->
+            if (segment.all { it.isDigit() }) "{id}" else segment
+        }

@@ -23,6 +23,16 @@ How to use this file:
 
 ### Added
 
+- Observability via spectro-kotlin 0.2.0: `Spectro.init` +
+  `autoFlushOnBackground()` in the Application class and
+  `SpectroOkHttpInterceptor` on the OkHttp client (client spans
+  named by route pattern, `traceparent` propagation). Console-only
+  by default — spans and logs go to Logcat and nothing leaves the
+  device. A local collector endpoint can be set via
+  `spectro.endpoint` in `local.properties` or `SPECTRO_ENDPOINT`;
+  production export uses relay mode, never a credential baked
+  into the APK. See README "Observability".
+
 - This changelog, following Keep a Changelog; the Release workflow now
   uses the released version's section as the GitHub Release notes.
 - Weekly Audit workflow: OSV-Scanner (pinned, checksum-verified) over

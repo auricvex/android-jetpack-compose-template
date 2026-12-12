@@ -10,6 +10,7 @@ Dual-licensed MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
 - Compose BOM 2026.12.00 (Compose 1.13.1, Material 3 1.5.0), compileSdk 37.2, targetSdk 37, minSdk 24
 - MVVM + unidirectional data flow, one `StateFlow<UiState>` per screen, state hoisting
 - Hilt (KSP) for DI, type-safe Navigation Compose, Room, DataStore, Retrofit + kotlinx-serialization, Coil
+- Observability via [spectro-kotlin](https://github.com/auricvex/spectro-kotlin) 0.2.0: traces and logs over OTLP, console-only by default (see "Observability")
 - Dependency versions live in `gradle/libs.versions.toml`, except the AGP plugin markers and the Compose BOM, which are pinned in `build-logic/convention` (the catalog cannot be consumed there)
 
 ## Quick start
@@ -55,6 +56,55 @@ For CI, push a tag (`git tag v1.0 && git push origin v1.0`) — the release
 workflow signs with the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`
 and `KEY_PASSWORD` secrets and publishes the signed APK + AAB on a GitHub
 Release. See `RELEASING.md`.
+
+## Observability
+
+Traces and logs come from
+[spectro-kotlin](https://github.com/auricvex/spectro-kotlin), wired in
+two places:
+
+- `TemplateApplication.onCreate()` calls `Spectro.init { ... }` and
+  `Spectro.autoFlushOnBackground()`, so telemetry flushes when the app
+  backgrounds. The service name is the template name, so `rename.sh`
+  rewrites it with the package.
+- `core/data` puts `SpectroOkHttpInterceptor` on the OkHttp client:
+  every request gets a client span (`GET /posts/{id}` — numeric path
+  segments collapse to `{id}`) and a `traceparent` header, so a server
+  that extracts it continues the same trace.
+
+By default nothing leaves the device: with no endpoint configured,
+spans and logs print to Logcat only. To export to a local collector
+during development, set the endpoint in the gitignored
+`local.properties` (or the `SPECTRO_ENDPOINT` environment variable in
+CI) and rebuild — it reaches the app as `BuildConfig.SPECTRO_ENDPOINT`:
+
+```properties
+# local.properties — 10.0.2.2 is the host machine from the emulator
+spectro.endpoint=http://10.0.2.2:4318
+```
+
+For production, never bake an OTLP endpoint credential into the APK —
+anything shipped in the app can be extracted and is public the moment
+it ships. Use spectro's relay mode instead: replace the `endpoint`
+line in `TemplateApplication` with a `relay { baseUrl, tokenProvider }`
+block so the app sends telemetry to your server with its per-device
+access token (plus a DPoP proof), and the server forwards it to your
+OTLP backend with the server-side credential. See "Relay mode" in the
+spectro-kotlin README for the contract, including its failure modes.
+
+Your own instrumentation goes through the same API, with redaction of
+secrets and PII built in:
+
+```kotlin
+Spectro.tracer("sync").span("sync-posts") { span ->
+    span.setAttribute("posts.count", posts.size.toLong())
+    Spectro.logger("sync").info("syncing posts")
+}
+```
+
+Note: metrics are recorded in-process only — the OpenTelemetry Kotlin
+SDK has no metric exporter yet, so counters and gauges do not leave
+the device. Traces and logs export normally.
 
 ## Layout
 

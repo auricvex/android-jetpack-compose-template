@@ -13,6 +13,7 @@ composeBom = "2026.12.00"
 navigationCompose = "2.10.2"
 lifecycle = "2.11.1"
 coil = "3.6.3"
+spectro = "0.2.0"
 datastore = "1.3.0"
 detekt = "1.23.8"
 ktlint = "15.0.1"
@@ -67,6 +68,7 @@ okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor",
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+spectro-kotlin = { group = "tech.auricvex.spectro", name = "spectro-kotlin", version.ref = "spectro" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

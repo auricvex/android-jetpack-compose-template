@@ -8,7 +8,7 @@
 - `./gradlew :app:assembleRelease` — release APK. Signed only when `key.properties` exists at the repo root (see README "Release signing"); otherwise unsigned. Never commit a keystore or its passwords; `key.properties`, `*.jks`, `*.keystore` are gitignored.
 
 ## Stack
-Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24. Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
+Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileSdk 37.2, targetSdk 37, minSdk 24, spectro-kotlin 0.2.0 (observability). Most versions in `gradle/libs.versions.toml`; AGP markers and the Compose BOM are pinned in `build-logic/convention`.
 
 ## Rules
 - MVVM + UDF: one `StateFlow<UiState>` per screen, sealed UiState, never separate loading/error booleans.
@@ -18,6 +18,7 @@ Kotlin 2.4.21, AGP 9.5.3, Gradle 9.9.4, JDK 17, Compose BOM 2026.12.00, compileS
 - Repositories are the single source of truth; UI observes Room via Flow, `sync()` writes network to DB.
 - No Firebase, KMP, Koin, Navigation 3, or strict MVI in v1.
 - No secrets in code, no committed keystore / `local.properties`.
+- Observability via spectro-kotlin only: `Spectro.init` in `TemplateApplication`, HTTP client spans + `traceparent` from `SpectroOkHttpInterceptor` in `core:data`. Console-only by default; the endpoint comes from `local.properties` / `SPECTRO_ENDPOINT` into `BuildConfig`, never a hardcoded endpoint or token — anything in the APK is public, so production export is relay mode (see README "Observability"). Span names are route patterns, never concrete URLs or IDs.
 
 ## Definition of done
 `assembleDebug` + `testDebugUnitTest` + `lintDebug` + `detekt` + `ktlintCheck` pass, rename script tested on a copy, no secrets committed.
